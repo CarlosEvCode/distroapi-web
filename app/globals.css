@@ -1,26 +1,144 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: 0 0% 100%;
+  --foreground: 0 0% 9%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 9%;
+  --primary: 0 0% 9%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 0 0% 96%;
+  --secondary-foreground: 0 0% 9%;
+  --muted: 0 0% 96%;
+  --muted-foreground: 0 0% 45%;
+  --accent: 0 0% 96%;
+  --accent-foreground: 0 0% 9%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 0 0% 90%;
+  --input: 0 0% 90%;
+  --ring: 0 0% 9%;
+  --radius: 0.5rem;
+  
+  /* Syntax highlighting - light mode (subtle, earthy tones) */
+  --syntax-key: 220 70% 40%;
+  --syntax-string: 150 60% 35%;
+  --syntax-number: 30 80% 45%;
+  --syntax-bool: 280 50% 45%;
+  --syntax-punct: 0 0% 40%;
+  --syntax-comment: 0 0% 55%;
+  --syntax-command: 200 70% 40%;
+  --syntax-url: 180 50% 35%;
+  --syntax-flag: 260 45% 50%;
+}
+
+.dark {
+  --background: 0 0% 4%;
+  --foreground: 0 0% 98%;
+  --card: 0 0% 7%;
+  --card-foreground: 0 0% 98%;
+  --popover: 0 0% 7%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 0 0% 98%;
+  --primary-foreground: 0 0% 9%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 0 0% 12%;
+  --muted-foreground: 0 0% 60%;
+  --accent: 0 0% 15%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 62% 30%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 0 0% 15%;
+  --input: 0 0% 15%;
+  --ring: 0 0% 80%;
+  
+  /* Syntax highlighting - dark mode (vibrant but not harsh) */
+  --syntax-key: 210 90% 70%;
+  --syntax-string: 150 70% 60%;
+  --syntax-number: 35 90% 65%;
+  --syntax-bool: 280 70% 70%;
+  --syntax-punct: 0 0% 60%;
+  --syntax-comment: 0 0% 45%;
+  --syntax-command: 190 80% 65%;
+  --syntax-url: 175 60% 55%;
+  --syntax-flag: 270 60% 70%;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  
+  /* Syntax highlighting colors */
+  --color-syntax-key: hsl(var(--syntax-key));
+  --color-syntax-string: hsl(var(--syntax-string));
+  --color-syntax-number: hsl(var(--syntax-number));
+  --color-syntax-bool: hsl(var(--syntax-bool));
+  --color-syntax-punct: hsl(var(--syntax-punct));
+  --color-syntax-comment: hsl(var(--syntax-comment));
+  --color-syntax-command: hsl(var(--syntax-command));
+  --color-syntax-url: hsl(var(--syntax-url));
+  --color-syntax-flag: hsl(var(--syntax-flag));
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: hsl(var(--border));
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Code block styling */
+pre {
+  background-color: hsl(var(--muted));
+  border-radius: var(--radius);
+  padding: 1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+code {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.875em;
+}
+
+:not(pre) > code {
+  background-color: hsl(var(--muted));
+  padding: 0.2em 0.4em;
+  border-radius: var(--radius-sm);
+}
+
+/* Selection */
+::selection {
+  background-color: hsl(var(--foreground));
+  color: hsl(var(--background));
 }
