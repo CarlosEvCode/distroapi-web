@@ -36,7 +36,7 @@ function highlightJSON(code: string): React.ReactNode {
       parts.push(code.slice(lastIndex, match.index));
     }
     
-    const [fullMatch, str, colon, bool, num, punct] = match;
+    const [, str, colon, bool, num, punct] = match;
     
     if (str) {
       if (colon) {

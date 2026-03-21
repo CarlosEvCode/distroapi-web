@@ -16,7 +16,10 @@ const presetEndpoints = [
   { path: "/stats", label: "Stats" },
   { path: "/distros?family=debian", label: "Debian Family" },
   { path: "/distros?difficulty=beginner", label: "Beginner" },
+  { path: "/distros?difficulty=advanced", label: "Advanced" },
   { path: "/distros?isRolling=true", label: "Rolling" },
+  { path: "/distros?family=arch&isRolling=true", label: "Arch Rolling" },
+  { path: "/distros?limit=5&offset=0", label: "Paginated" },
 ];
 
 export default function PlaygroundPage() {
@@ -106,9 +109,12 @@ export default function PlaygroundPage() {
               type="text"
               value={customPath}
               onChange={(e) => setCustomPath(e.target.value)}
-              placeholder="/distros?family=arch"
+              placeholder="/distros?family=arch&difficulty=intermediate"
               className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             />
+            <p className="mt-2 text-xs text-muted-foreground">
+              Supports query params like <code>family</code>, <code>difficulty</code>, <code>isRolling</code>, <code>limit</code>, and <code>offset</code>.
+            </p>
           </div>
         </div>
 

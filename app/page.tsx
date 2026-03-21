@@ -16,12 +16,18 @@ const exampleResponse = `{
   "data": {
     "slug": "ubuntu",
     "name": "Ubuntu",
-    "description": "User-friendly Linux distribution",
+    "description": "Ubuntu is a Linux distribution based on Debian...",
     "family": "debian",
+    "basedOn": "debian",
     "packageManager": "apt",
     "difficulty": "beginner",
     "isRolling": false,
-    "latestVersion": "24.04"
+    "targetAudience": ["desktop", "server", "cloud"],
+    "architectures": ["x86_64", "arm64"],
+    "website": "https://ubuntu.com",
+    "logoUrl": "https://upload.wikimedia.org/...",
+    "foundedYear": 2004,
+    "origin": "UK"
   }
 }`;
 
@@ -35,7 +41,7 @@ export default function HomePage() {
           Linux Distributions API
         </h1>
         <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-          A free REST API with detailed information about 20+ Linux distributions. 
+          A free REST API with detailed information about 80+ Linux distributions. 
           No authentication required.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
@@ -117,7 +123,7 @@ export default function HomePage() {
           <div>
             <h3 className="font-semibold">Comprehensive Data</h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              20+ distros with releases, package managers, and metadata.
+              80+ distros with descriptions, logos, architectures, and metadata.
             </p>
           </div>
           <div>

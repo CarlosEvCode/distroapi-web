@@ -132,11 +132,17 @@ curl https://distroapi.netlify.app/v1/distros
 # Filter by family
 curl "https://distroapi.netlify.app/v1/distros?family=debian"
 
+# Filter by difficulty
+curl "https://distroapi.netlify.app/v1/distros?difficulty=beginner"
+
 # Get a specific distro
 curl https://distroapi.netlify.app/v1/distros/ubuntu
 
 # Get releases
-curl https://distroapi.netlify.app/v1/distros/ubuntu/releases`}
+curl https://distroapi.netlify.app/v1/distros/ubuntu/releases
+
+# Get stats
+curl https://distroapi.netlify.app/v1/stats`}
           />
         </div>
       </section>
@@ -155,14 +161,22 @@ curl https://distroapi.netlify.app/v1/distros/ubuntu/releases`}
   "data": {
     "slug": "ubuntu",
     "name": "Ubuntu",
-    "description": "User-friendly Linux distribution",
+    "description": "Ubuntu is a Linux distribution based on Debian...",
     "family": "debian",
+    "basedOn": "debian",
     "packageManager": "apt",
+    "initSystem": "systemd",
+    "defaultDE": "GNOME",
     "difficulty": "beginner",
     "isRolling": false,
-    "latestVersion": "24.04",
-    "homepage": "https://ubuntu.com",
-    "country": "Isle of Man"
+    "targetAudience": ["desktop", "server", "cloud"],
+    "architectures": ["x86_64", "arm64"],
+    "website": "https://ubuntu.com",
+    "logoUrl": "https://upload.wikimedia.org/...",
+    "wikipediaUrl": "https://en.wikipedia.org/wiki/Ubuntu",
+    "foundedYear": 2004,
+    "origin": "UK",
+    "active": true
   }
 }`}
           />
@@ -203,9 +217,24 @@ curl https://distroapi.netlify.app/v1/distros/ubuntu/releases`}
                 <td className="py-2">Distro family</td>
               </tr>
               <tr className="border-b">
+                <td className="py-2 pr-4"><code>basedOn</code></td>
+                <td className="py-2 pr-4">string | null</td>
+                <td className="py-2">Parent distro/family</td>
+              </tr>
+              <tr className="border-b">
                 <td className="py-2 pr-4"><code>packageManager</code></td>
                 <td className="py-2 pr-4">string</td>
                 <td className="py-2">Package manager</td>
+              </tr>
+              <tr className="border-b">
+                <td className="py-2 pr-4"><code>initSystem</code></td>
+                <td className="py-2 pr-4">string</td>
+                <td className="py-2">Init system</td>
+              </tr>
+              <tr className="border-b">
+                <td className="py-2 pr-4"><code>defaultDE</code></td>
+                <td className="py-2 pr-4">string | null</td>
+                <td className="py-2">Default desktop environment</td>
               </tr>
               <tr className="border-b">
                 <td className="py-2 pr-4"><code>difficulty</code></td>
@@ -217,10 +246,45 @@ curl https://distroapi.netlify.app/v1/distros/ubuntu/releases`}
                 <td className="py-2 pr-4">boolean</td>
                 <td className="py-2">Rolling release model</td>
               </tr>
-              <tr>
-                <td className="py-2 pr-4"><code>latestVersion</code></td>
+              <tr className="border-b">
+                <td className="py-2 pr-4"><code>targetAudience</code></td>
+                <td className="py-2 pr-4">string[]</td>
+                <td className="py-2">Intended usage profiles</td>
+              </tr>
+              <tr className="border-b">
+                <td className="py-2 pr-4"><code>architectures</code></td>
+                <td className="py-2 pr-4">string[]</td>
+                <td className="py-2">Supported CPU architectures</td>
+              </tr>
+              <tr className="border-b">
+                <td className="py-2 pr-4"><code>website</code></td>
                 <td className="py-2 pr-4">string</td>
-                <td className="py-2">Latest version</td>
+                <td className="py-2">Official distro website</td>
+              </tr>
+              <tr className="border-b">
+                <td className="py-2 pr-4"><code>logoUrl</code></td>
+                <td className="py-2 pr-4">string | null</td>
+                <td className="py-2">Logo image URL</td>
+              </tr>
+              <tr className="border-b">
+                <td className="py-2 pr-4"><code>wikipediaUrl</code></td>
+                <td className="py-2 pr-4">string | null</td>
+                <td className="py-2">Wikipedia page URL</td>
+              </tr>
+              <tr className="border-b">
+                <td className="py-2 pr-4"><code>foundedYear</code></td>
+                <td className="py-2 pr-4">number</td>
+                <td className="py-2">Year founded</td>
+              </tr>
+              <tr className="border-b">
+                <td className="py-2 pr-4"><code>origin</code></td>
+                <td className="py-2 pr-4">string | null</td>
+                <td className="py-2">Country/region of origin</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4"><code>active</code></td>
+                <td className="py-2 pr-4">boolean</td>
+                <td className="py-2">Whether distro is currently active</td>
               </tr>
             </tbody>
           </table>
