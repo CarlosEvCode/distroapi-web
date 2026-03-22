@@ -1,7 +1,15 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { fetchDistros, fetchStats, getDifficultyInfo, getFamilyColor, type Distro, type DistroDifficulty } from "@/lib/api";
+import {
+  fetchDistros,
+  fetchStats,
+  getDifficultyInfo,
+  getFamilyColor,
+  type Distro,
+  type DistroDifficulty,
+  type DistroStatus,
+} from "@/lib/api";
 import { ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -15,20 +23,35 @@ interface PageProps {
   searchParams: Promise<{
     family?: string;
     difficulty?: DistroDifficulty;
-    isRolling?: string;
+    is_rolling?: string;
+    status?: DistroStatus;
+    is_verified?: string;
   }>;
 }
 
 export default async function DistrosPage({ searchParams }: PageProps) {
   const filters = await searchParams;
-  const isRolling = filters.isRolling === "true" ? true : filters.isRolling === "false" ? false : undefined;
+  const is_rolling =
+    filters.is_rolling === "true"
+      ? true
+      : filters.is_rolling === "false"
+      ? false
+      : undefined;
+  const is_verified =
+    filters.is_verified === "true"
+      ? true
+      : filters.is_verified === "false"
+      ? false
+      : undefined;
 
   const [distrosRes, statsRes] = await Promise.all([
     fetchDistros({
       limit: 100,
       family: filters.family,
       difficulty: filters.difficulty,
-      isRolling,
+      is_rolling,
+      status: filters.status,
+      is_verified,
     }),
     fetchStats(),
   ]);
@@ -43,7 +66,6 @@ export default async function DistrosPage({ searchParams }: PageProps) {
         {stats?.total || distros.length} Linux distributions in the database
       </p>
 
-      {/* Stats */}
       {stats && (
         <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
           <div className="rounded-lg border px-4 py-3">
@@ -65,7 +87,6 @@ export default async function DistrosPage({ searchParams }: PageProps) {
         </div>
       )}
 
-      {/* Filters */}
       <div className="mt-8 flex flex-wrap gap-2">
         <Link href="/distros" className="rounded-md border px-3 py-1.5 text-sm hover:bg-accent">
           All
@@ -79,31 +100,32 @@ export default async function DistrosPage({ searchParams }: PageProps) {
         <Link href="/distros?difficulty=beginner" className="rounded-md border px-3 py-1.5 text-sm hover:bg-accent">
           Beginner
         </Link>
-        <Link href="/distros?difficulty=advanced" className="rounded-md border px-3 py-1.5 text-sm hover:bg-accent">
-          Advanced
+        <Link href="/distros?difficulty=expert" className="rounded-md border px-3 py-1.5 text-sm hover:bg-accent">
+          Expert
         </Link>
-        <Link href="/distros?isRolling=true" className="rounded-md border px-3 py-1.5 text-sm hover:bg-accent">
+        <Link href="/distros?is_rolling=true" className="rounded-md border px-3 py-1.5 text-sm hover:bg-accent">
           Rolling
+        </Link>
+        <Link href="/distros?is_verified=true" className="rounded-md border px-3 py-1.5 text-sm hover:bg-accent">
+          Verified
         </Link>
       </div>
 
-      {/* Distro List */}
       <div className="mt-8 space-y-2">
         {distros.map((distro: Distro) => {
           const difficultyInfo = getDifficultyInfo(distro.difficulty);
           const familyColor = getFamilyColor(distro.family);
-          
+
           return (
             <Link
               key={distro.slug}
               href={`/distros/${distro.slug}`}
               className="group flex items-center gap-4 rounded-lg border px-4 py-3 transition-colors hover:bg-accent"
             >
-              {/* Logo */}
               <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md bg-muted">
-                {distro.logoUrl ? (
+                {distro.logo_url ? (
                   <Image
-                    src={distro.logoUrl}
+                    src={distro.logo_url}
                     alt={`${distro.name} logo`}
                     fill
                     className="object-contain p-1"
@@ -116,32 +138,27 @@ export default async function DistrosPage({ searchParams }: PageProps) {
                   </div>
                 )}
               </div>
-              
-              {/* Content */}
+
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-3">
                   <span className="font-medium">{distro.name}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {distro.foundedYear}
-                  </span>
+                  <span className="text-sm text-muted-foreground">{distro.founded_year}</span>
                 </div>
-                <p className="mt-1 truncate text-sm text-muted-foreground">
-                  {distro.description}
-                </p>
+                <p className="mt-1 truncate text-sm text-muted-foreground">{distro.description}</p>
               </div>
-              
-              {/* Tags */}
+
               <div className="ml-4 flex items-center gap-3">
                 <div className="hidden items-center gap-2 text-xs md:flex">
-                  <span className={`rounded px-2 py-0.5 ${familyColor}`}>
-                    {distro.family}
-                  </span>
-                  <span className={`rounded px-2 py-0.5 ${difficultyInfo.color}`}>
-                    {difficultyInfo.label}
-                  </span>
-                  {distro.isRolling && (
+                  <span className={`rounded px-2 py-0.5 ${familyColor}`}>{distro.family}</span>
+                  <span className={`rounded px-2 py-0.5 ${difficultyInfo.color}`}>{difficultyInfo.label}</span>
+                  {distro.is_rolling && (
                     <span className="rounded bg-cyan-500/10 px-2 py-0.5 text-cyan-600 dark:text-cyan-400">
                       rolling
+                    </span>
+                  )}
+                  {distro.is_verified && (
+                    <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-emerald-600 dark:text-emerald-400">
+                      verified
                     </span>
                   )}
                 </div>
@@ -151,45 +168,6 @@ export default async function DistrosPage({ searchParams }: PageProps) {
           );
         })}
       </div>
-
-      {/* By Family */}
-      {stats && (
-        <div className="mt-12">
-          <h2 className="text-xl font-semibold">By Family</h2>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {Object.entries(stats.byFamily)
-              .sort(([, a], [, b]) => b - a)
-              .map(([family, count]) => (
-                <span
-                  key={family}
-                  className={`rounded-md px-3 py-1.5 text-sm ${getFamilyColor(family)}`}
-                >
-                  {family} <span className="opacity-70">({count})</span>
-                </span>
-              ))}
-          </div>
-        </div>
-      )}
-
-      {/* By Difficulty */}
-      {stats && (
-        <div className="mt-8">
-          <h2 className="text-xl font-semibold">By Difficulty</h2>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {Object.entries(stats.byDifficulty).map(([difficulty, count]) => {
-              const info = getDifficultyInfo(difficulty as "beginner" | "intermediate" | "advanced");
-              return (
-                <span
-                  key={difficulty}
-                  className={`rounded-md px-3 py-1.5 text-sm ${info.color}`}
-                >
-                  {info.label} <span className="opacity-70">({count})</span>
-                </span>
-              );
-            })}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

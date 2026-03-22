@@ -14,20 +14,22 @@ const endpoints = [
 const exampleResponse = `{
   "success": true,
   "data": {
+    "id": "ubuntu",
     "slug": "ubuntu",
     "name": "Ubuntu",
     "description": "Ubuntu is a Linux distribution based on Debian...",
     "family": "debian",
-    "basedOn": "debian",
-    "packageManager": "apt",
+    "based_on": "debian",
+    "package_manager": "apt",
     "difficulty": "beginner",
-    "isRolling": false,
-    "targetAudience": ["desktop", "server", "cloud"],
-    "architectures": ["x86_64", "arm64"],
+    "is_rolling": false,
+    "target": ["desktop", "server", "cloud"],
+    "supported_arch": ["x86_64", "arm64"],
     "website": "https://ubuntu.com",
-    "logoUrl": "https://upload.wikimedia.org/...",
-    "foundedYear": 2004,
-    "origin": "UK"
+    "logo_url": "https://upload.wikimedia.org/...",
+    "founded_year": 2004,
+    "origin_country": "South Africa",
+    "is_verified": true
   }
 }`;
 

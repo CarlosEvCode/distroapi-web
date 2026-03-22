@@ -16,9 +16,11 @@ const presetEndpoints = [
   { path: "/stats", label: "Stats" },
   { path: "/distros?family=debian", label: "Debian Family" },
   { path: "/distros?difficulty=beginner", label: "Beginner" },
-  { path: "/distros?difficulty=advanced", label: "Advanced" },
-  { path: "/distros?isRolling=true", label: "Rolling" },
-  { path: "/distros?family=arch&isRolling=true", label: "Arch Rolling" },
+  { path: "/distros?difficulty=expert", label: "Expert" },
+  { path: "/distros?is_rolling=true", label: "Rolling" },
+  { path: "/distros?family=arch&is_rolling=true", label: "Arch Rolling" },
+  { path: "/distros?status=active", label: "Active" },
+  { path: "/distros?is_verified=true", label: "Verified" },
   { path: "/distros?limit=5&offset=0", label: "Paginated" },
 ];
 
@@ -109,11 +111,11 @@ export default function PlaygroundPage() {
               type="text"
               value={customPath}
               onChange={(e) => setCustomPath(e.target.value)}
-              placeholder="/distros?family=arch&difficulty=intermediate"
+              placeholder="/distros?family=arch&difficulty=expert"
               className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             />
             <p className="mt-2 text-xs text-muted-foreground">
-              Supports query params like <code>family</code>, <code>difficulty</code>, <code>isRolling</code>, <code>limit</code>, and <code>offset</code>.
+              Supports query params like <code>family</code>, <code>difficulty</code>, <code>is_rolling</code>, <code>status</code>, <code>is_verified</code>, <code>limit</code>, and <code>offset</code>.
             </p>
           </div>
         </div>

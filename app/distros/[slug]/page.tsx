@@ -2,7 +2,16 @@ import { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { fetchDistro, fetchDistroReleases, fetchDistros, getDifficultyInfo, getFamilyColor, formatTargetAudience, type Distro, type Release } from "@/lib/api";
+import {
+  fetchDistro,
+  fetchDistroReleases,
+  fetchDistros,
+  getDifficultyInfo,
+  getFamilyColor,
+  formatTags,
+  type Distro,
+  type Release,
+} from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Globe, BookOpen } from "lucide-react";
 
@@ -20,7 +29,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const res = await fetchDistro(slug);
-  
+
   if (!res.success || !res.data) {
     return { title: "Not Found - DistroAPI" };
   }
@@ -44,13 +53,11 @@ export default async function DistroPage({ params }: PageProps) {
 
   const distro = distroRes.data;
   const releases = releasesRes.data || [];
-  const targetAudience = distro.targetAudience || [];
-  const architectures = distro.architectures || [];
   const difficultyInfo = getDifficultyInfo(distro.difficulty);
   const familyColor = getFamilyColor(distro.family);
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
+    <div className="mx-auto max-w-4xl px-4 py-12">
       <Link
         href="/distros"
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
@@ -59,14 +66,12 @@ export default async function DistroPage({ params }: PageProps) {
         Back
       </Link>
 
-      {/* Header */}
       <div className="mt-8">
         <div className="flex items-start gap-6">
-          {/* Logo */}
           <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-muted">
-            {distro.logoUrl ? (
+            {distro.logo_url ? (
               <Image
-                src={distro.logoUrl}
+                src={distro.logo_url}
                 alt={`${distro.name} logo`}
                 fill
                 className="object-contain p-2"
@@ -79,132 +84,114 @@ export default async function DistroPage({ params }: PageProps) {
               </div>
             )}
           </div>
-          
-          {/* Info */}
+
           <div className="flex-1">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h1 className="text-3xl font-bold tracking-tight">{distro.name}</h1>
                 <p className="mt-1 text-muted-foreground">
-                  Founded {distro.foundedYear}
-                  {distro.origin && ` in ${distro.origin}`}
+                  Founded {distro.founded_year}
+                  {distro.origin_country && ` in ${distro.origin_country}`}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <span className={`rounded px-2 py-1 text-xs ${familyColor}`}>
-                  {distro.family}
-                </span>
+                <span className={`rounded px-2 py-1 text-xs ${familyColor}`}>{distro.family}</span>
                 <span className={`rounded px-2 py-1 text-xs ${difficultyInfo.color}`}>
                   {difficultyInfo.label}
                 </span>
-                {distro.isRolling && (
+                {distro.is_rolling && (
                   <span className="rounded bg-cyan-500/10 px-2 py-1 text-xs text-cyan-600 dark:text-cyan-400">
                     rolling
+                  </span>
+                )}
+                {distro.is_verified && (
+                  <span className="rounded bg-emerald-500/10 px-2 py-1 text-xs text-emerald-600 dark:text-emerald-400">
+                    verified
                   </span>
                 )}
               </div>
             </div>
           </div>
         </div>
-        
+
         <p className="mt-6 leading-relaxed text-muted-foreground">{distro.description}</p>
-        
-        {/* Action buttons */}
+
         <div className="mt-6 flex flex-wrap gap-3">
-          {distro.website && (
-            <Button asChild>
-              <a href={distro.website} target="_blank" rel="noopener noreferrer">
-                <Globe className="mr-2 h-4 w-4" />
-                Website
-              </a>
-            </Button>
-          )}
-          {distro.wikipediaUrl && (
+          <Button asChild>
+            <a href={distro.website} target="_blank" rel="noopener noreferrer">
+              <Globe className="mr-2 h-4 w-4" />
+              Website
+            </a>
+          </Button>
+          {distro.wikipedia_url && (
             <Button variant="outline" asChild>
-              <a href={distro.wikipediaUrl} target="_blank" rel="noopener noreferrer">
+              <a href={distro.wikipedia_url} target="_blank" rel="noopener noreferrer">
                 <BookOpen className="mr-2 h-4 w-4" />
                 Wikipedia
               </a>
             </Button>
           )}
-          <Button variant="outline" asChild>
-            <Link href="/playground">Playground</Link>
-          </Button>
         </div>
       </div>
 
-      {/* Target Audience & Architectures */}
-      {(targetAudience.length > 0 || architectures.length > 0) && (
-        <div className="mt-10 flex flex-wrap gap-8">
-          {targetAudience.length > 0 && (
-            <div>
-              <h3 className="text-sm font-medium text-muted-foreground">Target Audience</h3>
-              <p className="mt-1 font-medium">{formatTargetAudience(targetAudience)}</p>
-            </div>
-          )}
-          {architectures.length > 0 && (
-            <div>
-              <h3 className="text-sm font-medium text-muted-foreground">Architectures</h3>
-              <p className="mt-1 font-mono text-sm">{architectures.join(", ")}</p>
-            </div>
-          )}
+      <div className="mt-12 grid gap-4 md:grid-cols-2">
+        <div className="rounded-lg border p-4">
+          <p className="text-sm text-muted-foreground">Core</p>
+          <p className="mt-2 text-sm">Family: <span className="font-medium">{distro.family}</span></p>
+          <p className="mt-1 text-sm">Status: <span className="font-medium">{distro.status}</span></p>
+          <p className="mt-1 text-sm">Based on: <span className="font-medium">{distro.based_on ?? "-"}</span></p>
+          <p className="mt-1 text-sm">Developer: <span className="font-medium">{distro.developer ?? "-"}</span></p>
         </div>
-      )}
-
-      {/* Details */}
-      <div className="mt-12">
-        <h2 className="text-xl font-semibold">Technical Details</h2>
-        <dl className="mt-4 grid grid-cols-2 gap-4">
-          <div className="rounded-lg border px-4 py-3">
-            <dt className="text-sm text-muted-foreground">Package Manager</dt>
-            <dd className="mt-1 font-mono">{distro.packageManager}</dd>
-          </div>
-          <div className="rounded-lg border px-4 py-3">
-            <dt className="text-sm text-muted-foreground">Init System</dt>
-            <dd className="mt-1 font-mono">{distro.initSystem}</dd>
-          </div>
-          {distro.basedOn && (
-            <div className="rounded-lg border px-4 py-3">
-              <dt className="text-sm text-muted-foreground">Based On</dt>
-              <dd className="mt-1 font-medium capitalize">{distro.basedOn}</dd>
-            </div>
-          )}
-          {distro.defaultDE && (
-            <div className="rounded-lg border px-4 py-3">
-              <dt className="text-sm text-muted-foreground">Default Desktop</dt>
-              <dd className="mt-1 font-medium">{distro.defaultDE}</dd>
-            </div>
-          )}
-        </dl>
+        <div className="rounded-lg border p-4">
+          <p className="text-sm text-muted-foreground">Technical</p>
+          <p className="mt-2 text-sm">Package manager: <span className="font-medium">{distro.package_manager}</span></p>
+          <p className="mt-1 text-sm">Init system: <span className="font-medium">{distro.init_system}</span></p>
+          <p className="mt-1 text-sm">Display server: <span className="font-medium">{distro.display_server}</span></p>
+          <p className="mt-1 text-sm">Architectures: <span className="font-medium">{formatTags(distro.supported_arch)}</span></p>
+        </div>
       </div>
 
-      {/* Releases */}
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="rounded-lg border p-4">
+          <p className="text-sm text-muted-foreground">Desktop UX</p>
+          <p className="mt-2 text-sm">Default DE: <span className="font-medium">{distro.default_de ?? "-"}</span></p>
+          <p className="mt-1 text-sm">Desktop options: <span className="font-medium">{formatTags(distro.available_des)}</span></p>
+          <p className="mt-1 text-sm">GUI installer: <span className="font-medium">{distro.has_gui_installer ? "yes" : "no"}</span></p>
+          <p className="mt-1 text-sm">Live ISO: <span className="font-medium">{distro.has_live_iso ? "yes" : "no"}</span></p>
+        </div>
+        <div className="rounded-lg border p-4">
+          <p className="text-sm text-muted-foreground">Audience & flags</p>
+          <p className="mt-2 text-sm">Target: <span className="font-medium">{formatTags(distro.target)}</span></p>
+          <p className="mt-1 text-sm">Immutable: <span className="font-medium">{distro.is_immutable ? "yes" : "no"}</span></p>
+          <p className="mt-1 text-sm">Privacy focused: <span className="font-medium">{distro.is_privacy_focused ? "yes" : "no"}</span></p>
+          <p className="mt-1 text-sm">Security focused: <span className="font-medium">{distro.is_security_focused ? "yes" : "no"}</span></p>
+        </div>
+      </div>
+
       {releases.length > 0 && (
         <div className="mt-12">
           <h2 className="text-xl font-semibold">Releases</h2>
           <div className="mt-4 space-y-2">
             {releases.map((release: Release) => (
               <div
-                key={`${release.distroSlug}-${release.version}`}
+                key={`${release.distro_id}-${release.version}`}
                 className="flex items-center justify-between rounded-lg border px-4 py-3"
               >
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-medium">v{release.version}</span>
                     {release.codename && (
-                      <span className="text-sm text-muted-foreground">
-                        {release.codename}
-                      </span>
+                      <span className="text-sm text-muted-foreground">{release.codename}</span>
                     )}
-                    {release.isLTS && (
+                    {release.is_lts && (
                       <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-xs text-emerald-600 dark:text-emerald-400">
                         LTS
                       </span>
                     )}
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {new Date(release.releaseDate).toLocaleDateString()}
-                    {release.eolDate && ` · EOL ${new Date(release.eolDate).toLocaleDateString()}`}
+                    {new Date(release.release_date).toLocaleDateString()}
+                    {release.eol_date && ` · EOL ${new Date(release.eol_date).toLocaleDateString()}`}
                   </p>
                 </div>
               </div>
@@ -212,15 +199,6 @@ export default async function DistroPage({ params }: PageProps) {
           </div>
         </div>
       )}
-
-      {/* API */}
-      <div className="mt-12 rounded-lg border bg-muted/50 p-4">
-        <p className="text-sm font-medium">API Endpoints</p>
-        <div className="mt-2 space-y-1 font-mono text-sm text-muted-foreground">
-          <p>GET /v1/distros/{distro.slug}</p>
-          <p>GET /v1/distros/{distro.slug}/releases</p>
-        </div>
-      </div>
     </div>
   );
 }
